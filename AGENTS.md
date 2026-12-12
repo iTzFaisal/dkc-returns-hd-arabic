@@ -101,4 +101,7 @@ cd work && uv run python -u romfs_dump.py ... --out rom --grep '<regex>'
 ## Testing in the emulator
 - Screenshots from ctl.py sometimes appear a moment after it returns: read them in a separate call.
 - Isolated Eden only (`work/eden_test`, made by mkeden.py). Never automate the user's own Eden profile.
-- `work/eden_test` holds copied keys: delete it when finished.
+- `work/eden_test` holds copied keys: delete it when finished (deleted after v1.0; recreate with
+  `uv run python work/mkeden.py --title-id 01009D901BC56000`). Close only the TEST eden.exe (match its path),
+  never every eden.exe.
+- v1.0 released: https://github.com/iTzFaisal/dkc-returns-hd-arabic (release v1.0, game 1.1.0).
