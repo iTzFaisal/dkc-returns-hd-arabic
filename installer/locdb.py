@@ -113,6 +113,16 @@ class LocDB:
         w.raw(self.tail)
         return w.bytes()
 
+    def entries(self, slot):
+        """Yield (id, SingleLanguageDataItem Ref) for every text entry of a slot, in order.
+        Ids: `NNNN` (item position) or `NNNN.J` (variant J of a MultipleLanguageDataItem)."""
+        for i, it in enumerate(self.language(slot)):
+            if it.cls == "SingleLanguageDataItem":
+                yield f"{i:04d}", it
+            else:
+                for j, rid in enumerate(it.refs):
+                    yield f"{i:04d}.{j}", self.by_rid[rid]
+
     def language(self, slot):
         """[(position, item Ref)] for one language slot; Multiple items expanded to their variants."""
         rid = self.languages[slot]

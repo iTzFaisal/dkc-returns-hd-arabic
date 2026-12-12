@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "installer"))
 import locdb
 import UnityPy
 
@@ -31,12 +32,7 @@ def load_db(path=RES):
 
 def entries(db, slot):
     """Yield (id, SingleLanguageDataItem Ref) for every text entry of a slot, in order."""
-    for i, it in enumerate(db.language(slot)):
-        if it.cls == "SingleLanguageDataItem":
-            yield f"{i:04d}", it
-        else:
-            for j, rid in enumerate(it.refs):
-                yield f"{i:04d}.{j}", db.by_rid[rid]
+    yield from db.entries(slot)
 
 
 def translatable(text):

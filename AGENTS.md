@@ -79,6 +79,17 @@ cd work && uv run python -u romfs_dump.py ... --out rom --grep '<regex>'
 ## Easy to break
 - Keep Arabic in logical order in JSON; the builder shapes and reverses. Don't pre-shape, and don't add RLM/LRM or kashida.
 
+## Release model (never ship resources.assets: it holds all other languages, UI, licensed font atlases)
+- `tools/build_mod.py` -> `dist/payload` (our content only: shaped Arabic keyed by slot+id, Arabic SDF atlas rows
+  as PNG + glyph records, TMP_FontAsset nodes, manifest with input/output SHA-256), then runs
+  `installer/patcher.apply` on work/rom/Data -> dist/iTzFaisal-Arabic (the Eden test build).
+- `installer/install.py` (+ patcher, locdb, switchfs) finds Eden/keys/NSPs/NAND, extracts resources.assets(+.resS)
+  from the user's 1.1.0, checks SHA-256, applies the payload, verifies the output SHA-256, installs to
+  `load/01009D901BC56000/iTzFaisal-Arabic`. Output verified byte-identical to the tested build (source + frozen exe).
+- `tools/build_release.py` -> `dist/DKCR-HD-Arabic.zip` (PyInstaller one-file; needs --collect-all UnityPy,
+  texture2ddecoder, fmod_toolkit, archspec). Test: unzip to an empty folder, run with `--out`, cmp with dist build.
+- License: CC BY-NC-SA 4.0 (same as smp-jamboree-arabic), font OFL.
+
 ## Status
 - Text: all 763 strings translated (text/ar_00..02.json, 0 checker errors), build reports 0 untranslated.
 - Checked in Eden (full build): title, Heads-up popup, Select Game (+ erase/copy buttons), Modern/Original mode
