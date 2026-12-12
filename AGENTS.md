@@ -46,8 +46,14 @@ The user's NSPs live in `Donkey Kong Country Returns HD (NSP)(eShop)/` inside th
   work on the new glyphs, button icons `[L+R]` / `[A]` stay correct.
 
 ## Images
-- resources.assets UI atlases (ASTC 4x4 sprite atlases) have almost no English: only "KONG" letter tiles (keep).
-  sharedassets* not surveyed yet.
+- No baked English to redraw: resources.assets UI atlases, controller/device atlases, and every texture in
+  sharedassets*/level* with a sign/logo/text-like name (`work/tex_names.tsv`) were checked: pictograms, button icons,
+  "KONG" tiles/hut sign (game names, keep) and the title logo (keep) only.
+- Credits job titles ("Producers", "Game Director", "Special Thanks"...) are hardcoded TMP m_text (resources.assets,
+  level4), not in Localization: translating them needs TMP component patches (TODO, optional).
+  `work/scan_tmp.py <files>` lists TMP texts with English on GameObjects without a localization component (most are
+  placeholders overwritten at runtime; verify in Eden). Typetree generator overflows (StackOverflow) on some class
+  when reading every MonoBehaviour: read headers with plain UnityPy, generate nodes only for the classes needed.
 
 ## Running the tools
 - Run from the repo root with `uv run` and `PYTHONUTF8=1`. Write scripts containing Arabic with a file tool, not
@@ -55,6 +61,9 @@ The user's NSPs live in `Donkey Kong Country Returns HD (NSP)(eShop)/` inside th
 ```sh
 uv run tools/build_mod.py [--proof]       # -> dist/iTzFaisal-Arabic/romfs/Data/resources.assets
 uv run tools/preview.py out.png "نص" [--font 22843]   # renders through the BUILT font asset
+# translation check (\x5c = backslash: Windows argv eats doubled backslashes); must show 0 errors
+uv run tools/check_ar.py --tokens '<[^<>]*>|\[[^\[\]]*\]|\$\d|\x5cALT|\x5cb0013bc9|\x5cpdkb_icon|\x5cstart_button_32' --charset fonts/charset.txt --allow-latin "KONG,DK,P1,P2,1P,2P,Joy-Con,Nintendo,Switch,GameShare,amiibo,HD,W**,Remote,K,O,N,G,UNUSED" text/ar_*.json
+uv run tools/make_charset.py          # fonts/charset.txt (what translators may use)
 uv run python work/deploy.py --title-id 01009D901BC56000 --mod dist/iTzFaisal-Arabic --game "Donkey Kong Country Returns HD (NSP)(eShop)/Donkey Kong Country Returns HD [01009D901BC56000][v0].nsp" --wait 45
 uv run python work/ctl.py q+e 6 shot:name   # L+R, wait, screenshot -> work/shots/
 cd work && uv run python -u romfs_dump.py --title-id 01009D901BC56000 --nsp "../Donkey Kong Country Returns HD (NSP)(eShop)" --list
