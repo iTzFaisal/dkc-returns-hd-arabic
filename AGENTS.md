@@ -1,0 +1,63 @@
+# Donkey Kong Country Returns HD (Switch) Arabic mod
+
+<!-- Project memory for future sessions. Keep it current: commands, data flow, what breaks. -->
+
+Title `01009D901BC56000`, game version **1.1.0** (update `01009D901BC56800`, v65536, US NSP).
+Replaces **English** with Arabic: text, fonts, menu images with baked text. Mod name `iTzFaisal-Arabic`.
+Follow `text/GUIDE.md` for any text. Scope agreed: text + fonts, baked-text images, in-game Eden testing, GitHub release.
+
+The user's NSPs live in `Donkey Kong Country Returns HD (NSP)(eShop)/` inside the repo (git-ignored, never touch).
+
+## Engine
+- Unity 6000.0.28f1, IL2CPP (`Data/Managed/Metadata/global-metadata.dat`), URP, TextMeshPro, DOTween, Animancer.
+  No third-party localization plugin: the game has its own.
+- RomFS: `Data/level0..86`, `sharedassets*.assets(.resS/.resource)`, `resources.assets`, `globalgamemanagers`,
+  movies in `Data/StreamingAssets/movies/*.mp4`.
+- NCAs use NCA compression (LZ4): `work/romfs_dump.py` / `work/switchfs.py` handle it (fixed this session, also in
+  the skill). `work/exefs_dump.py` -> `work/exefs/main.nso` (decompressed) for typetree generation.
+- Typetrees are stripped: `tools/unityenv.py` loads UnityPy with TypeTreeGeneratorAPI on main.nso +
+  global-metadata.dat, **backend "AssetStudio"** (AssetsTools fails on every class). `[SerializeReference]` fields
+  are NOT generated: parse those by hand (Localization, LocalizationTargetFontSet).
+
+## Text: `resources.assets` MonoBehaviour pathID 22815 `dk3ds.Localization` (2.7 MB, all languages)
+- `tools/locdb.py` reads/writes it byte-identically. 15 language slots of `LanguageData` (SerializeReference):
+  0 EN-US, 1 FR(caps), 2 ES(caps), 3 DE, 4 IT, 5 null, 6 JA, 7 EN-UK, 8 FR, 9 ES(caps), 10 NL, 11 PT-BR, 12 zh-Hans,
+  13 zh-Hant, 14 KO. Replace slots **0 and 7**. Each has 1321 items in the same order;
+  `MultipleLanguageDataItem` = variants (key + list of item refs), `SingleLanguageDataItem` = text, u32 key,
+  category (`*`, `Core`, `*_1`...), u32, u32. Texts `\xxxxxxxx\yyyyyyyy` / `\\name` are references: keep as is.
+- English: 1950 entries per slot, 871 unique strings, ~26k chars. Tokens: TMP tags `<scale=..>`, `<space=..>`,
+  `<line=..>`; button glyph tokens `[A]`, `[B]`, `[X]`, `[L+R]`, `[NoOrbA]`... followed by U+3000.
+- Credits staff names are hardcoded in TMP components (level4 + resources.assets): stay Latin.
+
+## Fonts
+- `LocalizationTargetFontSet` (12, resources.assets 22816-22827) map font group -> TMP_FontAsset + materials
+  (SerializeReference list). Group 0 = all Latin languages (Indy* fonts), 1 = JA (FOT-RodinWanpaku), 2 = KO
+  (AsiaKCM), 3 = zh-Hans (DFP_GB), 4 = zh-Hant (DFPT).
+- TMP font assets are static SDF (AtlasPopulationMode 0, SDFAA 4165, padding 6, Alpha8 atlas, point size 80 for
+  Indy small), empty `m_FallbackFontAssetTable`.
+- TMP does not shape Arabic: pre-shape to presentation forms + visual order in the build.
+
+## Images
+- resources.assets UI atlases (ASTC 4x4 sprite atlases) have almost no English: only "KONG" letter tiles (keep).
+  sharedassets* not surveyed yet.
+
+## Running the tools
+- Run from the repo root with `uv run` and `PYTHONUTF8=1`. Write scripts containing Arabic with a file tool, not
+  shell heredocs.
+```sh
+cd work && uv run python -u romfs_dump.py --title-id 01009D901BC56000 --nsp "../Donkey Kong Country Returns HD (NSP)(eShop)" --list
+cd work && uv run python -u romfs_dump.py ... --out rom --grep '<regex>'
+```
+
+## Data flow
+- `work/rom` (dump, game version 1.1.0) -> `text/en.json` -> `text/chunk_NN.json` ->
+  `text/ar_NN.json` (+ `text/fixups.json`) -> `work/out` -> `dist/`.
+- Edit `text/` or `tools/`, never `work/out` or `dist/`.
+- `work/`, `text/en.json`, `text/chunk_*.json` are game content: git-ignored, never committed or published.
+
+## Easy to break
+- Keep Arabic in logical order in JSON; the builder shapes and reverses. Don't pre-shape, and don't add RLM/LRM or kashida.
+
+## Testing in the emulator
+- Isolated Eden only (`work/eden_test`, made by mkeden.py). Never automate the user's own Eden profile.
+- `work/eden_test` holds copied keys: delete it when finished.
