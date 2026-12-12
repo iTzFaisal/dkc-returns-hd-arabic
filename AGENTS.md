@@ -35,7 +35,15 @@ The user's NSPs live in `Donkey Kong Country Returns HD (NSP)(eShop)/` inside th
   (AsiaKCM), 3 = zh-Hans (DFP_GB), 4 = zh-Hant (DFPT).
 - TMP font assets are static SDF (AtlasPopulationMode 0, SDFAA 4165, padding 6, Alpha8 atlas, point size 80 for
   Indy small), empty `m_FallbackFontAssetTable`.
-- TMP does not shape Arabic: pre-shape to presentation forms + visual order in the build.
+- TMP does not shape Arabic: pre-shape to presentation forms + visual order in the build (`build_mod.visual`,
+  TOKEN_RE keeps `<..>`, `[..]`, `$N`, `\ALT`, `\b0013bc9`, `\pdkb_icon`, `\start_button_32` atomic).
+- `tools/tmpfont.py` adds Arabic to the 4 group-0 font assets (22844 small, 22843 big, 22833 CartIndy, 22837 ADMSB):
+  atlas grown upwards (x2, ADMSB x4), SDF alpha = 0.5 + d/(2*(pad+1)) (measured), glyph rect = ink box, cell =
+  rect + pad. `_TextureHeight` updated in every material using the atlas. Re-encode of the original atlas is
+  asserted byte-identical (UnityPy handles the Switch swizzle). Font: Baloo Bhaijaan 2 wght 800, alef = 1.05 x cap.
+- Fonts have no U+0020 entry: TMP synthesizes spaces (preview.py mimics it).
+- PROVEN IN EDEN (phase 4): title screen, Heads-up popup, Select Game menu - joined, RTL, outline/shadow materials
+  work on the new glyphs, button icons `[L+R]` / `[A]` stay correct.
 
 ## Images
 - resources.assets UI atlases (ASTC 4x4 sprite atlases) have almost no English: only "KONG" letter tiles (keep).
@@ -45,6 +53,10 @@ The user's NSPs live in `Donkey Kong Country Returns HD (NSP)(eShop)/` inside th
 - Run from the repo root with `uv run` and `PYTHONUTF8=1`. Write scripts containing Arabic with a file tool, not
   shell heredocs.
 ```sh
+uv run tools/build_mod.py [--proof]       # -> dist/iTzFaisal-Arabic/romfs/Data/resources.assets
+uv run tools/preview.py out.png "نص" [--font 22843]   # renders through the BUILT font asset
+uv run python work/deploy.py --title-id 01009D901BC56000 --mod dist/iTzFaisal-Arabic --game "Donkey Kong Country Returns HD (NSP)(eShop)/Donkey Kong Country Returns HD [01009D901BC56000][v0].nsp" --wait 45
+uv run python work/ctl.py q+e 6 shot:name   # L+R, wait, screenshot -> work/shots/
 cd work && uv run python -u romfs_dump.py --title-id 01009D901BC56000 --nsp "../Donkey Kong Country Returns HD (NSP)(eShop)" --list
 cd work && uv run python -u romfs_dump.py ... --out rom --grep '<regex>'
 ```

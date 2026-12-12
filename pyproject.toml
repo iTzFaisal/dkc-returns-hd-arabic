@@ -5,10 +5,14 @@ description = "Arabic translation mod for Donkey Kong Country Returns HD (Switch
 requires-python = ">=3.12"
 dependencies = [
     "cryptography>=51.0.1",
+    "fonttools>=4.69.1",
+    "freetype-py>=2.5.1",
     "lz4>=4.4.5",
     "numpy>=2.5.5",
     "pillow>=13.0.0",
     "pycryptodome>=4.7.0",
+    "scipy>=1.18.1",
     "typetreegeneratorapi>=0.0.10",
+    "uharfbuzz>=0.57.0",
     "unitypy>=1.25.4",
 ]
