@@ -22,8 +22,8 @@ Keep UI strings short: they must fit small wooden signs and buttons.
   When the subject is "the Kong" or unknown, use masculine.
 
 ## Writing rules
-- NO tashkeel except tanween fath where natural (حقًا، شكرًا، جدًا). No kashida/tatweel except بـ/لـ before a number
-  or Latin word. No emoji. No RLM/LRM or other invisible marks.
+- NO tashkeel except tanween fath where natural (حقًا، شكرًا، جدًا). NO kashida/tatweel at all (the fonts lack it):
+  rephrase "لـP2" as "يستطيع P2". No emoji. No RLM/LRM or other invisible marks.
 - Arabic punctuation ، ؛ ؟ . Western digits 0-9. Ellipsis "...". Straight ASCII quotes "...".
 - Write in normal logical order. The build tool does shaping and right-to-left reordering.
 - Button names (A, B, X, Y, L, R, ZL, ZR, +, -) stay Latin. Imperatives for instructions: اضغط، اختر، استخدم.
@@ -80,6 +80,12 @@ Keep UI strings short: they must fit small wooden signs and buttons.
 | Gallery / Diorama / Music | المعرض / مجسم / الموسيقى |
 | Player 1 / Player 2 / Single Player / Multiplayer / Co-op | اللاعب 1 / اللاعب 2 / لاعب واحد / عدة لاعبين / تعاوني |
 | Save slot / Save file | خانة الحفظ / ملف الحفظ |
+| Items (inventory) / Orb / Potion | الأغراض / كرة / جرعة |
+| Revive / Format (save data) / Corrupted | إنعاش / تهيئة / تالف |
+| Control mode / Title screen / HOME Menu | طريقة التحكم / شاشة العنوان / القائمة الرئيسية |
+| Demo version / Full version | نسخة العرض / النسخة الكاملة |
+| Buddy (Diddy/Dixie) / Invincible / Tar | رفيق / منيع / القار |
+| Cranky's address: kid / sonny / grandpappy, Gramps | يا فتى / يا بني / جدك العجوز، جدك |
 UI words: Start=ابدأ, Play=العب, Continue=متابعة, Options=الخيارات, Settings=الإعدادات, Back=رجوع, Quit=خروج,
 Quit Game=الخروج من اللعبة, Retry=إعادة المحاولة, Resume=استئناف, Select=اختيار, Confirm=تأكيد, Yes=نعم, No=لا,
 OK=موافق, Cancel=إلغاء, Erase/Delete=حذف, Copy=نسخ, New Game=لعبة جديدة, Select Game=اختر اللعبة, Controls=التحكم,

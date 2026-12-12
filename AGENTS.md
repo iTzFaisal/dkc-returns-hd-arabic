@@ -79,6 +79,15 @@ cd work && uv run python -u romfs_dump.py ... --out rom --grep '<regex>'
 ## Easy to break
 - Keep Arabic in logical order in JSON; the builder shapes and reverses. Don't pre-shape, and don't add RLM/LRM or kashida.
 
+## Status
+- Text: all 763 strings translated (text/ar_00..02.json, 0 checker errors), build reports 0 untranslated.
+- Checked in Eden (full build): title, Heads-up popup, Select Game (+ erase/copy buttons), Modern/Original mode
+  screen (multi-line paragraph keeps line order), Start Game menu, Options, Audio, Controls, intro cutscene (no
+  text), 1-1 pause menu + level title. All correct.
+- Not yet checked: world map, Cranky's shop dialogue, Super Guide popup, game over, level clear/summary, galleries,
+  Time Attack/Turbo, multiplayer screens, credits (job titles hardcoded English: TODO optional).
+
 ## Testing in the emulator
+- Screenshots from ctl.py sometimes appear a moment after it returns: read them in a separate call.
 - Isolated Eden only (`work/eden_test`, made by mkeden.py). Never automate the user's own Eden profile.
 - `work/eden_test` holds copied keys: delete it when finished.

@@ -63,9 +63,12 @@ def main():
     # ---- text
     loc = objs[extract_text.LOC_PATH_ID]
     db = locdb.LocDB(loc.get_raw_data())
-    done, missing, chars = 0, set(), set()
+    done, missing, chars, seen = 0, set(), set(), set()
     for slot in extract_text.SLOTS:
         for sid, it in extract_text.entries(db, slot):
+            if id(it) in seen:  # US and UK slots share some item objects
+                continue
+            seen.add(id(it))
             if not extract_text.translatable(it.text):
                 continue
             if it.text in by_en:
